@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, ChevronLeft, ChevronRight, Menu, Search, X } from "lucide-react";
 import { useState } from "react";
+import { useRef } from "react";
+import { FallingLeaves } from "@/components/falling-leaves";
 import { primaryNavigation } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +20,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [burstSignal, setBurstSignal] = useState(0);
+  const [wobble, setWobble] = useState(0);
+  const logoButtonRef = useRef<HTMLButtonElement>(null);
   const isDashboard = pathname === "/dashboard";
 
   const navigation = (
@@ -49,9 +54,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {mobileOpen && <button className="fixed inset-0 z-40 bg-slate-950/55 lg:hidden" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
       <aside className={cn("fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col bg-[#173a54] transition-[width,transform] duration-200 lg:translate-x-0", mobileOpen && "translate-x-0", collapsed && "lg:w-20")}>
         <div className="px-4 pt-5">
-          <Link href="/dashboard" className="flex h-24 items-center justify-center overflow-hidden rounded-2xl bg-white px-4 shadow-sm" onClick={() => setMobileOpen(false)}>
-            <Image src="/branding/nurture-logo.png" alt="Nurture Health & Care" width={184} height={104} priority className={cn("h-20 w-full object-contain", collapsed && "lg:w-12 lg:max-w-none lg:object-cover lg:object-left")} />
-          </Link>
+          <button ref={logoButtonRef} type="button" aria-label="Nurture Health & Care – click to shake the tree" title="Nurture Health & Care – click to shake the tree" className="w-full rounded-2xl focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#8bc34a]" onClick={() => { setBurstSignal((value) => value + 1); setWobble((value) => value + 1); }}>
+            <span key={wobble} className={cn("flex h-24 items-center justify-center overflow-hidden rounded-2xl bg-white px-4 shadow-sm", wobble > 0 && (wobble % 2 ? "logo-tree-wobble-a" : "logo-tree-wobble-b"))}>
+              <Image src="/branding/nurture-logo.png" alt="" width={184} height={104} priority className={cn("h-20 w-full object-contain", collapsed && "lg:w-12 lg:max-w-none lg:object-cover lg:object-left")} />
+            </span>
+          </button>
+          <p className={cn("mt-2 text-center text-xs text-[#a9bacf]", collapsed && "lg:sr-only")}>Click the logo to shake the tree</p>
           <button onClick={() => setMobileOpen(false)} className="absolute right-2 top-2 rounded-lg p-2 text-white hover:bg-white/10 lg:hidden" aria-label="Close navigation"><X aria-hidden="true" /></button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">{navigation}</div>
@@ -86,6 +94,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
         <main id="main-content" className={cn("p-4 sm:p-6 lg:p-8", isDashboard && "pt-6 sm:pt-7 lg:pt-7")}>{children}</main>
       </div>
+      <FallingLeaves logoRef={logoButtonRef} burstSignal={burstSignal} />
     </div>
   );
 }
