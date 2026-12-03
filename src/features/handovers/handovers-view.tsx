@@ -1,0 +1,9 @@
+import { ArrowRight, CheckCheck, Clock3 } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { Panel } from "@/components/ui/panel";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { handovers } from "@/features/care-records/mock-data";
+
+export function HandoversView() {
+  return <div className="mx-auto max-w-7xl space-y-6"><PageHeader eyebrow="Saphiah Mensah · Synthetic record" title="Shift handovers" description="Structured information for the incoming team, including presentation, responsibilities, safety actions and acknowledgement."/><div className="space-y-4">{[...handovers].reverse().map((handover) => <Panel key={handover.id} className="overflow-hidden"><div className="flex flex-col gap-3 border-b p-5 sm:flex-row sm:items-center"><div className="flex-1"><div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold">{handover.date}</h2><StatusBadge tone="info">{handover.shift}</StatusBadge></div><p className="mt-1 text-sm text-muted-foreground">{handover.presentation}</p></div>{handover.acknowledgedBy === "Awaiting acknowledgement" ? <StatusBadge tone="warning"><Clock3 className="mr-1 size-3"/>Awaiting acknowledgement</StatusBadge> : <StatusBadge tone="success"><CheckCheck className="mr-1 size-3"/>Acknowledged by {handover.acknowledgedBy}</StatusBadge>}</div><div className="grid gap-5 p-5 md:grid-cols-[1fr_auto_1fr]"><div><h3 className="text-xs font-bold uppercase tracking-wide text-primary">Outgoing team update</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{handover.keyInformation}</p></div><ArrowRight className="hidden self-center text-muted-foreground md:block" aria-hidden="true"/><div><h3 className="text-xs font-bold uppercase tracking-wide text-primary">Incoming team responsibilities</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{handover.outstanding}</p></div></div></Panel>)}</div></div>;
+}

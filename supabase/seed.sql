@@ -1,0 +1,1 @@
+-- Synthetic seed data will be added alongside the first approved schema migration.
