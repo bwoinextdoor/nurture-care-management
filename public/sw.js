@@ -1,4 +1,4 @@
-const CACHE_NAME = "nurture-interface-v1";
+const CACHE_NAME = "nurture-interface-v2";
 const APP_ASSETS = [
   "/offline.html",
   "/branding/nurture-logo.png",
@@ -30,12 +30,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (["style", "script", "font", "image"].includes(request.destination)) {
-    event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-        if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
-        return response;
-      })),
-    );
-  }
+  // Next.js assets use content-hashed URLs and are managed by the browser/CDN.
+  // Do not runtime-cache them: an incomplete deployment could otherwise leave
+  // an invalid CSS or JavaScript response installed on the device indefinitely.
 });
