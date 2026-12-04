@@ -1,4 +1,4 @@
-const CACHE_NAME = "nurture-interface-v2";
+const CACHE_NAME = "nurture-interface-v3";
 const APP_ASSETS = [
   "/offline.html",
   "/branding/nurture-logo.png",
@@ -26,6 +26,8 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
+    // Network-only navigation prevents care or account pages from entering a
+    // public service-worker cache. Only the static offline notice is cached.
     event.respondWith(fetch(request).catch(() => caches.match("/offline.html")));
     return;
   }

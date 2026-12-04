@@ -3,11 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, ChevronLeft, ChevronRight, Menu, Search, X } from "lucide-react";
-import { useState } from "react";
+import { Bell, ChevronLeft, ChevronRight, LogOut, Menu, Search, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useRef } from "react";
 import { FallingLeaves } from "@/components/falling-leaves";
 import { primaryNavigation } from "@/lib/navigation";
+import { getLondonDate, getLondonGreeting } from "@/lib/london-time";
 import { cn } from "@/lib/utils";
 
 const navigationGroups = [
@@ -22,8 +23,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [burstSignal, setBurstSignal] = useState(0);
   const [wobble, setWobble] = useState(0);
+  const [salutation, setSalutation] = useState("Hello");
+  const [displayDate, setDisplayDate] = useState("Europe/London");
   const logoButtonRef = useRef<HTMLButtonElement>(null);
   const isDashboard = pathname === "/dashboard";
+
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setSalutation(getLondonGreeting(now));
+      setDisplayDate(getLondonDate(now));
+    };
+    updateTime();
+    const timer = window.setInterval(updateTime, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const navigation = (
     <nav aria-label="Main navigation" className="space-y-6 px-3 py-6">
@@ -74,8 +88,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button onClick={() => setMobileOpen(true)} className="rounded-lg p-2 text-[#173a54] hover:bg-white lg:hidden" aria-label="Open navigation"><Menu aria-hidden="true" /></button>
             {isDashboard && (
               <div className="min-w-[280px] flex-1">
-                <p className="text-sm font-bold text-[#5a6b78]">Thursday, 3 December 2026</p>
-                <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.03em] text-[#173a54] sm:text-4xl">Good morning, Alex</h1>
+                <p className="text-sm font-bold text-[#5a6b78]">{displayDate}</p>
+                <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.03em] text-[#173a54] sm:text-4xl">{salutation}, Joel</h1>
                 <p className="mt-3 text-sm text-[#5a6b78] sm:text-base">An overview of today’s care responsibilities. All information shown is synthetic demonstration data.</p>
               </div>
             )}
@@ -86,9 +100,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </form>
               <Link href="/notifications" aria-label="Notifications" className="grid size-12 place-items-center rounded-xl bg-white text-[#173a54] shadow-sm hover:bg-[#e4eef7]"><Bell className="size-5" aria-hidden="true" /></Link>
               <div className="hidden items-center gap-3 rounded-xl bg-white p-2 pr-4 shadow-sm sm:flex">
-                <span className="grid size-10 place-items-center rounded-lg bg-[#173a54] text-sm font-extrabold text-white" aria-hidden="true">AM</span>
-                <div><p className="text-sm font-extrabold text-[#14232f]">Alex Morgan</p><p className="text-xs text-[#5a6b78]">Senior ISP · Demo</p></div>
+                <span className="grid size-10 place-items-center rounded-lg bg-[#173a54] text-sm font-extrabold text-white" aria-hidden="true">JD</span>
+                <div><p className="text-sm font-extrabold text-[#14232f]">Joel Developer</p><p className="text-xs text-[#5a6b78]">Developer · Demo</p></div>
               </div>
+              <Link href="/login" aria-label="Sign out" title="Sign out" className="flex min-h-12 items-center gap-2 rounded-xl bg-white px-3 text-sm font-extrabold text-[#173a54] shadow-sm hover:bg-[#e4eef7]"><LogOut className="size-5" aria-hidden="true" /><span className="hidden xl:inline">Sign out</span></Link>
             </div>
           </div>
         </header>

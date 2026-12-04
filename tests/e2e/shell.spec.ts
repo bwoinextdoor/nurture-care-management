@@ -1,15 +1,33 @@
 import { expect, test } from "@playwright/test";
 
-test("root redirects to the dashboard and exposes navigation", async ({ page }) => {
+test("login remains usable at a mobile viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Staff sign in" })).toBeVisible();
+  await expect(page.getByLabel("Work email")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 375);
+});
+
+test("root opens the staff sign-in page", async ({ page }) => {
   await page.goto("/");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Staff sign in" })).toBeVisible();
+});
+
+test("synthetic credentials open the dashboard", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Work email").fill("joel.developer@nurture.test");
+  await page.getByLabel("Password").fill("NurtureDemo2026!");
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole("heading", { name: /good morning/i })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await page.getByRole("link", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test("login clearly identifies the disconnected demo", async ({ page }) => {
   await page.goto("/login");
-  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Staff sign in" })).toBeVisible();
   await expect(page.getByText(/authentication is not connected/i)).toBeVisible();
 });
 

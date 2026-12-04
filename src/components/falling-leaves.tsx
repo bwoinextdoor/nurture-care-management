@@ -17,6 +17,7 @@ type Leaf = {
   flutter: "fl-a" | "fl-b" | "fl-c";
   color: string;
   burst: boolean;
+  flip: boolean;
 };
 
 type Origin = { left: number; top: number; width: number; height: number };
@@ -37,10 +38,10 @@ function createLeaf(id: string, random: () => number, autumnTones: boolean, burs
   const palette = useAutumn ? autumn : greens;
   return {
     id,
-    startX: 0.3 + random() * 0.4,
-    startY: random() * 0.5,
-    drift: 4 + random() * 88,
-    fall: 92 + random() * 16,
+    startX: 0.38 + random() * 0.3,
+    startY: 0.06 + random() * 0.4,
+    drift: 4 + random() * 60,
+    fall: 90 + random() * 20,
     size: 14 + random() * 14,
     rotation: random() * 360,
     duration: burst ? 5 + random() * 4 : 10 + random() * 9,
@@ -49,11 +50,12 @@ function createLeaf(id: string, random: () => number, autumnTones: boolean, burs
     flutter: (["fl-a", "fl-b", "fl-c"] as const)[Math.floor(random() * 3)],
     color: palette[Math.floor(random() * palette.length)],
     burst,
+    flip: random() < 0.3,
   };
 }
 
 export function FallingLeaves({ logoRef, burstSignal, enabled = true, density = 18, autumnTones = true }: {
-  logoRef: RefObject<HTMLButtonElement | null>;
+  logoRef: RefObject<HTMLElement | null>;
   burstSignal: number;
   enabled?: boolean;
   density?: number;
@@ -105,7 +107,7 @@ export function FallingLeaves({ logoRef, burstSignal, enabled = true, density = 
     const next = Array.from({ length: 14 }, (_, index) => createLeaf(`burst-${burstSignal}-${index}`, random, autumnTones, true));
     const expiryTimers: number[] = [];
     const timer = window.setTimeout(() => {
-      setBursts((current) => [...current, ...next].slice(-42));
+      setBursts((current) => [...current, ...next].slice(-38));
       next.forEach((leaf) => {
         expiryTimers.push(window.setTimeout(() => setBursts((current) => current.filter((item) => item.id !== leaf.id)), (leaf.duration + leaf.delay) * 1000 + 100));
       });
@@ -126,7 +128,7 @@ export function FallingLeaves({ logoRef, burstSignal, enabled = true, density = 
           key={leaf.id}
           data-testid={leaf.burst ? "burst-leaf" : undefined}
           data-burst-leaf={leaf.burst ? "true" : undefined}
-          className={`falling-leaf__path ${leaf.burst ? "falling-leaf__path--burst" : ""}`}
+          className={`falling-leaf__path ${leaf.flip ? "falling-leaf__path--flip" : ""} ${leaf.burst ? "falling-leaf__path--burst" : ""}`}
           onAnimationEnd={() => leaf.burst && setBursts((current) => current.filter((item) => item.id !== leaf.id))}
           style={{
             left: origin.left + origin.width * leaf.startX,

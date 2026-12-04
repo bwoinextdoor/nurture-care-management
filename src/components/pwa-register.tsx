@@ -6,13 +6,18 @@ export function PwaRegister() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
 
-    const register = () => {
-      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
+    const register = async () => {
+      await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {
         // The website remains fully usable if service workers are unavailable.
       });
     };
 
-    window.addEventListener("load", register);
+    if (document.readyState === "complete") {
+      void register();
+      return;
+    }
+
+    window.addEventListener("load", register, { once: true });
     return () => window.removeEventListener("load", register);
   }, []);
 
